@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฟอร์มหารเงิน</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input[type="number"]:focus, input[type="text"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        .qr-section {
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            background-color: #fafafa;
+        }
+        .qr-section p {
+            margin: 0 0 10px 0;
+            color: #666;
+        }
+        #qr-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            border-left: 5px solid #4CAF50;
+        }
+        .result h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .hidden {
+            display: none;
+        }
+        .qr-frame {
+            display: inline-block;
+            border: 3px solid #4CAF50;
+            border-radius: 10px;
+            padding: 15px;  /* ← ควบคุมระยะห่างภายในกรอบ */
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin: 10px 0;
+        }
+        .qr-frame img {
+            max-width: 600px;   /* ← ควบคุมความกว้างสูงสุดของรูป */
+            max-height: 600px;  /* ← ควบคุมความสูงสูงสุดของรูป */
+            display: block;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>แบบฟอร์มหารค่าเหล้า
+        </h1>
+
+        <form id="moneyForm">
+            <div class="form-group">
+                <label for="amount">จำนวนเงิน (บาท):</label>
+                <input type="number" id="amount" name="amount" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="peopleCount">จำนวนคน:</label>
+                <input type="number" id="peopleCount" name="peopleCount" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="transferName">ชื่อหัวจ่าย:</label>
+                <input type="text" id="transferName" name="transferName" required>
+            </div>
+
+            <div class="qr-section">
+                <p>แปะรูปคิวอาร์โค้ดที่นี่</p>
+                <input type="file" id="qrImage" name="qrImage" accept="image/*" style="display: none;">
+                <button type="button" onclick="document.getElementById('qrImage').click()">เลือกไฟล์รูปภาพ</button>
+                <img id="qr-preview" class="hidden" alt="QR Code Preview">
+            </div>
+
+            <button type="submit">คำนวณและแสดงผล</button>
+        </form>
+
+        <div id="result" class="result hidden">
+            <h3>ผลการคำนวณ</h3>
+            <p><strong>จำนวนเงินทั้งหมด:</strong> <span id="totalAmount"></span> บาท</p>
+            <p><strong>จำนวนคน:</strong> <span id="totalPeople"></span> คน</p>
+            <p><strong>เงินต่อคน:</strong> <span id="amountPerPerson"></span> บาท</p>
+            <p><strong>ชื่อคนโอน:</strong> <span id="transferPerson"></span></p>
+            <div id="qrDisplay" class="hidden">
+                <p><strong>คิวอาร์โค้ด:</strong></p>
+                <div class="qr-frame">
+                    <img id="qrResult" alt="QR Code">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('moneyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const amount = parseFloat(document.getElementById('amount').value);
+            const peopleCount = parseInt(document.getElementById('peopleCount').value);
+            const transferName = document.getElementById('transferName').value;
+            const qrImage = document.getElementById('qrImage').files[0];
+
+            if (amount <= 0 || peopleCount <= 0 || !transferName.trim()) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง');
+                return;
+            }
+
+            const amountPerPerson = (amount / peopleCount).toFixed(2);
+
+            document.getElementById('totalAmount').textContent = amount.toLocaleString();
+            document.getElementById('totalPeople').textContent = peopleCount;
+            document.getElementById('amountPerPerson').textContent = parseFloat(amountPerPerson).toLocaleString();
+            document.getElementById('transferPerson').textContent = transferName;
+
+            if (qrImage) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('qrResult').src = e.target.result;
+                    document.getElementById('qrDisplay').classList.remove('hidden');
+                };
+                reader.readAsDataURL(qrImage);
+            } else {
+                document.getElementById('qrDisplay').classList.add('hidden');
+            }
+
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('qrImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('qr-preview').src = e.target.result;
+                    document.getElementById('qr-preview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                document.getElementById('qr-preview').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
