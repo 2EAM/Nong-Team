@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>น้องทีมเตือนสติ</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8f9fb;
+            color: #222;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056d2;
+        }
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef3ff;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>น้องทีมจะบอกเวลาคุณตอนนี้</h1>
+        <p>เพียงคุณมึงกดปุ่ม น้องทีมก็จะบอกเวลาให้สำหรับคนที่บ่นไม่มีเวลา กูจัดให้ได้ครับ</p>
+        <button id="helloButton">กดที่นี่</button>
+        <div class="output" id="output">อยากรู้ก็กดปุ่ม</div>
+    </div>
+
+    <script>
+        const button = document.getElementById('helloButton');
+        const output = document.getElementById('output');
+
+        button.addEventListener('click', () => {
+            const now = new Date();
+            output.textContent = 'ตอนนี้เวลา  ' + now.toLocaleTimeString() + '   อย่าบ่นไม่มีเวลาครับ มันดูอ่อนด๋อย';
+        });
+    </script>
+</body>
+</html>
